@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NAMASTE / ICD-11 TM2 Mapping Viewer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <h1 class="title">
+                <i class="fas fa-stethoscope"></i>
+                NAMASTE / ICD-11 TM2 Mapping Viewer
+            </h1>
+            <p class="subtitle">Traditional Medicine Integration with Modern Healthcare Standards</p>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            
+            <!-- Stats Cards Section -->
+            <section class="stats-section">
+                <h2 class="section-title">System Statistics</h2>
+                <div class="stats-grid" id="statsGrid">
+                    <!-- Stats cards will be populated by JavaScript -->
+                    <div class="stats-card loading">
+                        <div class="stats-icon">
+                            <i class="fas fa-spinner fa-spin"></i>
+                        </div>
+                        <div class="stats-content">
+                            <h3>Loading...</h3>
+                            <p>Fetching statistics</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Search Section -->
+            <section class="search-section">
+                <h2 class="section-title">Search Mappings</h2>
+                <div class="search-container">
+                    <div class="search-box">
+                        <i class="fas fa-search search-icon"></i>
+                        <input 
+                            type="text" 
+                            id="searchInput" 
+                            placeholder="Search by code, name, or keyword..."
+                            class="search-input"
+                        >
+                        <button id="searchBtn" class="search-btn">
+                            <i class="fas fa-search"></i>
+                        </button>
+                        <button id="clearSearchBtn" class="clear-btn" style="display: none;">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    
+                    <!-- System Filter -->
+                    <div class="filter-container">
+                        <label for="systemFilter" class="filter-label">
+                            <i class="fas fa-filter"></i> Filter by System:
+                        </label>
+                        <select id="systemFilter" class="system-filter">
+                            <option value="">All Systems</option>
+                            <option value="Ayurveda">Ayurveda</option>
+                            <option value="Unani">Unani</option>
+                            <option value="Siddha">Siddha</option>
+                            <option value="Homeopathy">Homeopathy</option>
+                            <option value="Yoga">Yoga</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Mappings Table Section -->
+            <section class="table-section">
+                <div class="table-header">
+                    <h2 class="section-title">Mappings Data</h2>
+                    <div class="table-info">
+                        <span id="tableInfo">Loading mappings...</span>
+                    </div>
+                </div>
+                
+                <div class="table-container">
+                    <table class="mappings-table" id="mappingsTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>AYUSH Term</th>
+                                <th>AYUSH System</th>
+                                <th>Modern Correlate</th>
+                                <th>ICD-10 Code</th>
+                                <th>ICD-11 Code</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="mappingsTableBody">
+                            <!-- Table rows will be populated by JavaScript -->
+                            <tr class="loading-row">
+                                <td colspan="7" class="loading-cell">
+                                    <i class="fas fa-spinner fa-spin"></i>
+                                    Loading mappings...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div class="pagination-container">
+                    <div class="pagination" id="pagination">
+                        <!-- Pagination buttons will be populated by JavaScript -->
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Chatbot Section -->
+    <div class="chatbot-container" id="chatbotContainer">
+        <div class="chatbot-header" id="chatbotHeader">
+            <div class="chatbot-title">
+                <i class="fas fa-robot"></i>
+                MediNexo:Your AI Assistant
+            </div>
+            <button class="chatbot-toggle" id="chatbotToggle">
+                <i class="fas fa-chevron-down"></i>
+            </button>
+        </div>
+        
+        <div class="chatbot-body" id="chatbotBody">
+            <div class="chat-messages" id="chatMessages">
+                <div class="message bot-message">
+                    <div class="message-content">
+                        <i class="fas fa-robot message-icon"></i>
+                        <div class="message-text">
+                            Hello! I'm your medical assistant. Describe your symptoms and I'll help you find related diseases and conditions.
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="chat-input-container">
+                <div class="chat-input-box">
+                    <input 
+                        type="text" 
+                        id="chatInput" 
+                        placeholder="Ask MediNexo about symptoms or conditions..."
+                        class="chat-input"
+                    >
+                    <button id="sendChatBtn" class="send-chat-btn">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Mapping Details -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Mapping Details</h3>
+                <button class="modal-close" id="modalClose">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- Modal content will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Loading...</p>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
